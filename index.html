@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Generate high-fidelity, customized quizzes on any topic using the Gemini API. An interactive, aesthetic SPA with detailed explanations, progress trackers, and real-time grading.">
+  <title>Quizify AI - Ultimate AI Quiz Generator</title>
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="style.css">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+  <!-- App Header -->
+  <header>
+    <div class="brand" id="appBrand">
+      <i class="fa-solid fa-brain-circuit"></i>
+      <span>Quizify AI</span>
+    </div>
+    
+    <div style="display: flex; align-items: center; gap: 1rem;">
+      <!-- Theme Switcher Toggle -->
+      <button class="theme-toggle-btn" id="themeToggleBtn" title="Toggle Light/Dark Theme" aria-label="Toggle light and dark mode">
+        <i class="fa-solid fa-sun" id="themeToggleIcon"></i>
+      </button>
+
+      <!-- API Connection Status -->
+      <div class="user-status" id="apiStatusPill">
+        <div class="status-dot"></div>
+        <span id="apiStatusText">No API Key Connected</span>
+        <button class="reset-key-btn" id="resetKeyBtn" title="Reset API Key">
+          <i class="fa-solid fa-right-from-bracket"></i> Disconnect
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main View Container -->
+  <main>
+    
+    <!-- ==================== SCREEN 1: API KEY CONFIG ==================== -->
+    <section class="glass-card screen active" id="screenApiKey">
+      <h1 class="text-gradient" style="font-family: var(--font-display); font-weight: 800; font-size: 2.25rem; margin-bottom: 0.5rem;">Unleash AI Learning</h1>
+      <p class="subtitle">Enter your Gemini API key to begin generating hyper-personalized, custom quizzes instantly. Your key remains securely stored in your local browser.</p>
+      
+      <form id="apiKeyForm" onsubmit="event.preventDefault();">
+        <div class="input-group">
+          <label for="geminiApiKey" class="input-label">Gemini API Key</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-key input-icon"></i>
+            <input type="password" id="geminiApiKey" class="input-field" placeholder="AIzaSy..." required autocomplete="current-password">
+            <button type="button" class="toggle-pwd" id="toggleApiVisibility" aria-label="Toggle password visibility">
+              <i class="fa-solid fa-eye-slash" id="toggleIcon"></i>
+            </button>
+          </div>
+          <div class="status-msg" id="apiKeyStatusMsg"></div>
+        </div>
+
+        <button type="submit" class="btn" id="saveApiKeyBtn">
+          <span>Initialize Engine</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </form>
+      
+      <div style="margin-top: 2rem; display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.85rem; color: var(--text-secondary); background: rgba(255,255,255,0.01); border: 1px solid var(--border-light); padding: 1.25rem; border-radius: 12px;">
+        <div style="display: flex; gap: 0.75rem; align-items: flex-start;">
+          <i class="fa-solid fa-shield-halved" style="color: var(--color-teal); margin-top: 0.15rem;"></i>
+          <span><strong>100% Client-Side Protection:</strong> Your API key is only used to connect to Google's endpoints directly from your browser. We never capture or upload it anywhere.</span>
+        </div>
+        <div style="display: flex; gap: 0.75rem; align-items: flex-start;">
+          <i class="fa-solid fa-wand-magic-sparkles" style="color: var(--color-primary); margin-top: 0.15rem;"></i>
+          <span><strong>Powered by Gemini 2.5 Flash:</strong> Enjoy lightning-fast, high-quality, structured output quizzes tailored strictly to your guidelines.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 2: QUIZ CUSTOMIZER DASHBOARD ==================== -->
+    <section class="glass-card screen" id="screenDashboard">
+      <h2 class="text-gradient">Configure Your Challenge</h2>
+      <p class="subtitle">Define your topics, parameters, and layout. Gemini will dynamically generate matching educational content.</p>
+
+      <form id="quizConfigForm" onsubmit="event.preventDefault();">
+        <div class="config-grid">
+          <!-- Column 1: Topic and Custom prompts -->
+          <div>
+            <div class="input-group" style="margin-bottom: 1rem;">
+              <label class="input-label">Select a Popular Topic</label>
+              <div class="topics-grid">
+                <button type="button" class="topic-pill" data-topic="Web Development">
+                  <i class="fa-solid fa-code"></i>
+                  <span>Web Dev</span>
+                </button>
+                <button type="button" class="topic-pill" data-topic="World History">
+                  <i class="fa-solid fa-landmark-dome"></i>
+                  <span>World History</span>
+                </button>
+                <button type="button" class="topic-pill" data-topic="Space & Astronomy">
+                  <i class="fa-solid fa-user-astronaut"></i>
+                  <span>Space Sci</span>
+                </button>
+                <button type="button" class="topic-pill" data-topic="General Trivia">
+                  <i class="fa-solid fa-globe"></i>
+                  <span>Trivia</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="input-group">
+              <label for="customTopic" class="input-label">Or Specify Custom Topic</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-magnifying-glass input-icon"></i>
+                <input type="text" id="customTopic" class="input-field" placeholder="e.g. quantum physics, French baking, React Hooks...">
+              </div>
+            </div>
+
+            <div class="input-group" style="margin-bottom: 0;">
+              <label class="input-label">Select Gemini Model</label>
+              <div class="pill-group" id="modelGroup">
+                <button type="button" class="select-pill selected" data-value="gemini-2.5-flash" title="Recommended: Ultra-fast, highly structured">Gemini 2.5 Flash</button>
+                <button type="button" class="select-pill" data-value="gemini-2.5-pro" title="Expert reasoning, advanced technical guidelines">Gemini 2.5 Pro</button>
+                <button type="button" class="select-pill" data-value="gemini-1.5-flash" title="Fast legacy fallback">Gemini 1.5 Flash</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Column 2: Parameters -->
+          <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+            <div>
+              <label class="input-label">Difficulty Level</label>
+              <div class="pill-group" id="difficultyGroup">
+                <button type="button" class="select-pill selected" data-value="Beginner">Beginner</button>
+                <button type="button" class="select-pill" data-value="Intermediate">Intermediate</button>
+                <button type="button" class="select-pill" data-value="Expert">Expert</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="input-label">Question Formats</label>
+              <div class="pill-group" id="formatGroup">
+                <button type="button" class="select-pill selected" data-value="Multiple Choice">Multiple Choice</button>
+                <button type="button" class="select-pill" data-value="True / False">True / False</button>
+                <button type="button" class="select-pill" data-value="Mixed">Mixed</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="input-label">Number of Questions</label>
+              <div class="slider-container">
+                <input type="range" id="questionCount" class="range-slider" min="1" max="25" step="1" value="10">
+                <span class="slider-val" id="questionCountVal">10</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Custom Prompt Directives (Advanced) -->
+        <div class="input-group" style="margin-bottom: 2rem;">
+          <label for="customPrompt" class="input-label">Advanced Instructions (Optional)</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-sliders input-icon"></i>
+            <input type="text" id="customPrompt" class="input-field" placeholder="e.g. 'Focus on CSS grid layouts', 'Use funny wording'...">
+          </div>
+        </div>
+
+        <button type="submit" class="btn" id="generateQuizBtn">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>Generate Dynamic Quiz</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- ==================== SCREEN 3: GENERATION LOADER ==================== -->
+    <section class="glass-card screen" id="screenLoader">
+      <div class="loader-container">
+        <div class="loader-visual">
+          <div class="loader-orbit"></div>
+          <div class="loader-orbit"></div>
+          <div class="loader-orbit"></div>
+          <div class="loader-core"></div>
+        </div>
+        <h2 class="loader-text" id="loadingTitle">Consulting Gemini AI</h2>
+        <p class="loader-subtext" id="loadingSubtitle">Engaging semantic processors...</p>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 4: INTERACTIVE QUIZ PLAY ARENA ==================== -->
+    <section class="glass-card screen" id="screenQuizPlay">
+      <!-- Quiz Status Header -->
+      <div class="quiz-header">
+        <div class="quiz-progress-text" id="quizProgressTracker">
+          Question <span id="currentQuestionNum">1</span> of <span id="totalQuestionsCount">10</span>
+        </div>
+        <div class="timer-box" id="timerBox">
+          <i class="fa-regular fa-clock"></i>
+          <span id="timerCountdown">30s</span>
+        </div>
+      </div>
+
+      <!-- Time Bar Depletion Indicator -->
+      <div class="timer-bar-container">
+        <div class="timer-bar" id="timerLinearIndicator"></div>
+      </div>
+
+      <!-- Core Question Container -->
+      <div class="question-container">
+        <h3 class="question-text" id="activeQuestionText">Loading question content here...</h3>
+        
+        <!-- Answer Choices -->
+        <div class="options-list" id="activeOptionsWrapper">
+          <!-- Inserted dynamically via JavaScript -->
+        </div>
+
+        <!-- Active Explanation Reveal for Incorrect Choices -->
+        <div class="review-explanation" id="activeExplanationReveal" style="display: none; margin-top: 1.5rem; animation: slideDown 0.3s ease-out;">
+          <i class="fa-solid fa-lightbulb" style="color: var(--color-primary); margin-right: 0.25rem;"></i>
+          <strong>Insight:</strong> <span id="activeExplanationText"></span>
+        </div>
+      </div>
+
+      <!-- Navigation Footer -->
+      <div class="quiz-footer">
+        <button class="btn" id="nextQuestionBtn" disabled>
+          <span>Next Question</span>
+          <i class="fa-solid fa-arrow-right-long"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 5: RESULTS & SCORECARD ==================== -->
+    <section class="glass-card screen" id="screenResults">
+      <div class="results-header-box">
+        <div class="score-radial">
+          <svg viewBox="0 0 160 160">
+            <defs>
+              <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#8b5cf6" />
+                <stop offset="50%" stop-color="#ec4899" />
+                <stop offset="100%" stop-color="#14b8a6" />
+              </linearGradient>
+            </defs>
+            <circle class="score-ring-bg" cx="80" cy="80" r="70"></circle>
+            <circle class="score-ring-fill" id="scoreRingFill" cx="80" cy="80" r="70"></circle>
+          </svg>
+          <div class="score-radial-text">
+            <div class="score-radial-num" id="scoreRadialNum">0%</div>
+            <div class="score-radial-label">Score</div>
+          </div>
+        </div>
+
+        <h2 id="resultsHeading" class="text-gradient">Excellent Attempt!</h2>
+        <p class="subtitle" id="resultsSubtitle" style="margin-bottom: 1rem;">You completed the quiz successfully. Let's analyze your results.</p>
+
+        <!-- Brief stats metrics -->
+        <div class="results-stats-row">
+          <div class="results-stat-card">
+            <div class="results-stat-num correct" id="statsCorrectCount">0</div>
+            <div class="results-stat-lbl">Correct</div>
+          </div>
+          <div class="results-stat-card">
+            <div class="results-stat-num incorrect" id="statsIncorrectCount">0</div>
+            <div class="results-stat-lbl">Incorrect</div>
+          </div>
+          <div class="results-stat-card">
+            <div class="results-stat-num time" id="statsTotalTimeText">0s</div>
+            <div class="results-stat-lbl">Time Taken</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Question Review Panel -->
+      <div class="results-review-title">
+        <i class="fa-solid fa-list-check" style="margin-right: 0.5rem; color: var(--color-primary);"></i>
+        Detailed Review & Explanations
+      </div>
+      
+      <div id="resultsReviewsContainer">
+        <!-- Rendered dynamically from JS -->
+      </div>
+
+      <!-- Action Panel -->
+      <div class="actions-row">
+        <button class="btn btn-secondary" id="resultsChangeApiKeyBtn">
+          <i class="fa-solid fa-key"></i>
+          <span>Change API Key</span>
+        </button>
+        <button class="btn" id="resultsRestartBtn">
+          <i class="fa-solid fa-rotate-left"></i>
+          <span>Create New Quiz</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- App Footer -->
+  <footer>
+    <p>&copy; 2026 Quizify AI. Built with ❤️ and Gemini API. No client keys are logged or tracked.</p>
+  </footer>
+
+  <!-- Core Javascript Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
